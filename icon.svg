@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Flow skin">
+  <defs>
+    <linearGradient id="fs-flow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9C3F2"/>
+      <stop offset="0.55" stop-color="#5C82C4"/>
+      <stop offset="1" stop-color="#204A7E"/>
+    </linearGradient>
+    <radialGradient id="fs-glow" cx="0.34" cy="0.32" r="0.55">
+      <stop offset="0" stop-color="#FFF8EC" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFF8EC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#05070C"/>
+  <path d="M44 318 C 132 250, 206 366, 292 300 S 424 232, 478 282"
+        fill="none" stroke="url(#fs-flow)" stroke-width="20" stroke-linecap="round" opacity="0.9"/>
+  <path d="M36 386 C 132 328, 210 424, 300 368 S 432 312, 484 350"
+        fill="none" stroke="url(#fs-flow)" stroke-width="10" stroke-linecap="round" opacity="0.42"/>
+  <circle cx="172" cy="170" r="92" fill="url(#fs-glow)"/>
+  <circle cx="172" cy="170" r="9" fill="#FFFDF6"/>
+  <circle cx="172" cy="170" r="27" fill="none" stroke="#FFFDF6" stroke-opacity="0.4" stroke-width="2"/>
+</svg>

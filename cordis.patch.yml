@@ -1,0 +1,4 @@
+# 流光皮肤只在 Client 侧工作；Host 半边是空 apply，这个 insert 行只是为了把包接进 profile。
+- insert:
+    - id: dsh-flow-skin
+      name: dsh-flow-skin

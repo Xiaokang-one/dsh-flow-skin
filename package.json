@@ -1,0 +1,62 @@
+{
+  "name": "dsh-flow-skin",
+  "version": "2.4.17",
+  "description": "深色液态玻璃 + 缓慢流动的蓝光背景。「设置 → 通用 → 外观」里多一张「流光」卡，和浅色/深色/跟随系统四选一。只改外观。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/en.json",
+    "locale/zh.json",
+    "docs/DETAIL.md",
+    "docs/preview.svg",
+    "THIRD-PARTY-NOTICES.md",
+    "LICENSE",
+    "README.md",
+    "package.json"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "theme",
+    "skin"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Xiaokang-one/dsh-flow-skin.git"
+  },
+  "homepage": "https://github.com/Xiaokang-one/dsh-flow-skin#readme",
+  "author": "小糠",
+  "bugs": {
+    "url": "https://github.com/Xiaokang-one/dsh-flow-skin/issues"
+  }
+}
