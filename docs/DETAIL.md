@@ -1,1 +1,7 @@
-![Flow Light: dark liquid-glass panels over a slow blue light field](preview.svg)
+![流光皮肤：深色玻璃面板，背后一层缓慢流动的蓝光](shot-main.webp)
+
+把 DSH 的实心面板换成半透明玻璃，底下一层慢慢流动的蓝光。
+
+装上之后不会自己开。「设置 → 通用 → 外观」里会多一张「流光」卡，和浅色、深色、跟随系统并排，点它切过去；点浅色或深色就切回来。
+
+只改外观，不动会话、模型、配置和数据，也不联网。
