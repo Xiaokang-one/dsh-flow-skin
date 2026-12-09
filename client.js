@@ -366,6 +366,18 @@ html[data-flow-skin="on"] div:has(> div[class*="previewPrompt"]) {
 	border-radius: 20px !important;
 	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07) !important;
 }
+/* 模态弹窗（添加插件、设置、确认框这些都走宿主同一个 Dialog 组件：
+   role="dialog" aria-modal="true"）。它的底色是 --dsw-alias-bg-layer-2，
+   皮肤把这个变量压到 94% 之后本来够实，但运行时的玻璃扫描又把这类
+   "半透明深底的大面板"统一刷成 72%，于是弹窗下面的列表文字整片透上来。
+   模态弹窗按定义就不能让背后的内容可读，这里定死一档接近实心的深色。 */
+html[data-flow-skin="on"] [role="dialog"][aria-modal="true"] {
+	background-color: rgba(11, 17, 28, 0.96) !important;
+	background-image: none !important;
+	-webkit-backdrop-filter: blur(30px);
+	backdrop-filter: blur(30px);
+}
+
 /* 对话里「已编辑 xxx」那张卡，鼠标停 500ms 弹出的代码预览
    （dsh-client-ui-deliverables 的 ChangedFilePreview，外套 HoverCard 的 preview 变体）。
    那张卡自己的底色吃 --dsw-alias-bg-layer-1，皮肤把这个变量压到白 5.5%，
@@ -1175,7 +1187,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.17'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.18'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1265,6 +1277,9 @@ void main(){
 					// · role=menu 的各种浮层（模型切换、账号菜单）
 					// · 文件 diff 预览卡
 					if (el.closest('[role="menu"], [data-review-view]')) continue;
+					// 模态弹窗由 CSS 定死底色（要挡住背后的整页内容），
+					// 这里写的 inline !important 会盖过它，所以整个弹窗节点让开。
+					if (el.matches('[role="dialog"][aria-modal="true"]')) continue;
 					// 父级铺过玻璃时，只跳过"铺满父级的大块"（继续叠白会把流光洗成死灰）；
 					// 气泡这类小块自己还有实色底，得单独处理，否则会一直是深灰方块。
 					// 先读背景色，透明就直接跳过——不要提前 getBoundingClientRect，
