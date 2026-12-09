@@ -12,11 +12,13 @@
 
 **一、DSH 里装（推荐）**
 
-「插件 → 添加插件」，把下面这一行填进去：
+「插件 → 添加插件」，把这个仓库地址填进去：
 
 ```
-github:Xiaokang-one/dsh-flow-skin
+https://github.com/Xiaokang-one/dsh-flow-skin
 ```
+
+也可以用简写 `github:Xiaokang-one/dsh-flow-skin`，两种等价。
 
 **二、命令行装**
 
@@ -32,7 +34,7 @@ dsh plugin add github:Xiaokang-one/dsh-flow-skin#v2.4.17
 
 装完刷新页面（Cmd+R）。
 
-**更新**：重新跑一次上面的命令，装最新 main。想留在某个版本就用 tag。
+**更新**：这个插件没发 npm，DSH 的「检查更新」认不到它。要更新就在「插件」页里重新添加一次上面那个地址（会覆盖成最新 main），或者用命令行再装一次。想留在某个版本就用 tag。
 
 ## 开、关
 
