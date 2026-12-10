@@ -366,6 +366,18 @@ html[data-flow-skin="on"] div:has(> div[class*="previewPrompt"]) {
 	border-radius: 20px !important;
 	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07) !important;
 }
+/* 引用文字（输入框里那个「「…」」）悬停时弹出的全文面板。
+   它是宿主 HoverCard 的紧凑卡，底色吃 --dsw-alias-hovercard-bg（86% 深色），
+   没有模糊，底下的引用文字和正文会透上来跟面板里的字叠在一起。
+   卡里带 data-quote-popover 这个写死的标记，按它定位并给它一档近实心的底。 */
+html[data-flow-skin="on"] div:has(> [data-quote-popover]),
+html[data-flow-skin="on"] [data-quote-popover] {
+	background-color: rgba(13, 20, 32, 0.98) !important;
+	background-image: none !important;
+	-webkit-backdrop-filter: blur(20px);
+	backdrop-filter: blur(20px);
+}
+
 /* 模态弹窗（添加插件、设置、确认框这些都走宿主同一个 Dialog 组件：
    role="dialog" aria-modal="true"）。它的底色是 --dsw-alias-bg-layer-2，
    皮肤把这个变量压到 94% 之后本来够实，但运行时的玻璃扫描又把这类
@@ -1187,7 +1199,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.18'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.19'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1258,7 +1270,8 @@ void main(){
 
 			const apply = () => {
 				if (disposed || !window[GLASS_GATE]) return;
-				const area = window.innerWidth * window.innerHeight || 1;
+				const areaOfViewport = window.innerWidth * window.innerHeight || 1;
+				const area = areaOfViewport;
 				const nodes = deepQueryAll('body div, body section, body aside, body header, body footer, body form, body article, body dialog, body button, body select, body input, body textarea, body a, body code, body pre, body kbd, body samp, body li, body [role="button"], body [role="combobox"]');
 				for (const el of nodes) {
 					if (el.id && el.id.startsWith('dsh-flow-')) continue;
@@ -1285,6 +1298,13 @@ void main(){
 					// 先读背景色，透明就直接跳过——不要提前 getBoundingClientRect，
 					// 那会强制同步布局，几百个节点连着来就是卡顿的来源。
 					const cs = getComputedStyle(el);
+					// 漂浮在页面上的小面板（悬停预览、引用弹层、下拉菜单）不改：
+					// 它们本来就是要盖住底下内容的，刷成更透明的一档会让底下的字透上来叠字。
+					// 判据是"脱离文档流 + 有自己的层级 + 面积够小"，正常排布的卡片不算。
+					if ((cs.position === 'fixed' || cs.position === 'absolute') && cs.zIndex !== 'auto') {
+						const box = el.getBoundingClientRect();
+						if (box.width * box.height < areaOfViewport * 0.35) continue;
+					}
 					// 吸顶/固定元素即使底色透明也要算：它们盖在滚动内容上面，
 					// 不去管就会让下面的字透上来跟自己的标题叠在一起。
 					const stickyish = cs.position === 'sticky' || cs.position === 'fixed';
