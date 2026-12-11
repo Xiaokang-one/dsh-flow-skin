@@ -203,6 +203,25 @@ html[data-flow-skin="on"] [data-flow-layer="1"] {
 	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.05) !important;
 }
 
+/* 费用插件（dsh-cost-meter）自己的浮层：会话费用卡、币种指引、峰谷提醒这几块。
+   它的 CSS 写死了"用 bg-layer-2 的色相、透明度至少 .9"：
+     rgb(from var(--dsw-alias-bg-layer-2) r g b / max(alpha, .9))
+   皮肤的 bg-layer-2 是 rgba(13,18,28,.94)，于是这些卡片是近黑的深蓝，
+   搁在模型浮层那种 48,49,54 的玻璃旁边，一眼就是两套东西。
+   它留了 --cm-opaque-base 这个变量，但被上面那条规则盖着，所以直接按类名压一层：
+   同样的色相、同样的模糊，透明度比模型浮层高一些（卡片里是成段的文字）。
+   这些类是插件自己写的普通类名，不是哈希，升级也认。 */
+html[data-flow-skin="on"] body :is(.cm-stat-dialog, .cm-qguide, .cm-peak-alert, .cm-combo-panel, .cm-context-intro),
+html[data-flow-skin="on"] body dialog.cm-fee-dialog {
+	background-color: rgba(48, 49, 54, 0.84) !important;
+	background-image: none !important;
+	-webkit-backdrop-filter: blur(40px) saturate(150%);
+	backdrop-filter: blur(40px) saturate(150%);
+	border: 0 !important;
+	border-radius: 16px !important;
+	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+}
+
 /* 分类胶囊用的是 DSH 基础组件 Pill（带 data-chip="1"），不是市场的类名。
    它在深色主题下的底是实心深灰，单独提出来按白 8% 处理。 */
 html[data-flow-skin="on"] [data-chip="1"] {
@@ -1190,7 +1209,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.20'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.21'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
