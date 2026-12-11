@@ -203,21 +203,13 @@ html[data-flow-skin="on"] [data-flow-layer="1"] {
 	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.05) !important;
 }
 
-/* 费用插件（dsh-cost-meter）自己的浮层：会话费用卡、币种指引、峰谷提醒这几块。
-   它的 CSS 写死了"用 bg-layer-2 的色相、透明度至少 .9"：
-     rgb(from var(--dsw-alias-bg-layer-2) r g b / max(alpha, .9))
-   皮肤的 bg-layer-2 是 rgba(13,18,28,.94)，于是这些卡片是近黑的深蓝，
-   搁在模型浮层那种 48,49,54 的玻璃旁边，一眼就是两套东西。
-   它留了 --cm-opaque-base 这个变量，但被上面那条规则盖着，所以直接按类名压一层：
-   同样的色相、同样的模糊，透明度比模型浮层高一些（卡片里是成段的文字）。
-   这些类是插件自己写的普通类名，不是哈希，升级也认。 */
-html[data-flow-skin="on"] body :is(.cm-stat-dialog, .cm-qguide, .cm-peak-alert, .cm-combo-panel, .cm-context-intro),
-html[data-flow-skin="on"] body dialog.cm-fee-dialog {
-	background-color: rgba(48, 49, 54, 0.84) !important;
-	background-image: none !important;
-	-webkit-backdrop-filter: blur(40px) saturate(150%);
-	backdrop-filter: blur(40px) saturate(150%);
-	border: 0 !important;
+/* 所有漂浮小面板的统一材质（玻璃扫描运行时给它打 data-flow-float）。
+   参数就是模型切换卡片那一套：48,49,54 + blur(40px) + saturate(150%)。
+   底色由 JS 统一写死，这里补它写不了的模糊、圆角和描边。
+   会话悬停卡、引用弹层、费用卡都走这一条，不再各写一份。 */
+html[data-flow-skin="on"] [data-flow-float] {
+	-webkit-backdrop-filter: blur(40px) saturate(150%) !important;
+	backdrop-filter: blur(40px) saturate(150%) !important;
 	border-radius: 16px !important;
 	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.18) !important;
 }
@@ -1209,7 +1201,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.21'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.22'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1308,12 +1300,25 @@ void main(){
 					// 先读背景色，透明就直接跳过——不要提前 getBoundingClientRect，
 					// 那会强制同步布局，几百个节点连着来就是卡顿的来源。
 					const cs = getComputedStyle(el);
-					// 漂浮在页面上的小面板（悬停预览、引用弹层、下拉菜单）不改：
-					// 它们本来就是要盖住底下内容的，刷成更透明的一档会让底下的字透上来叠字。
-					// 判据是"脱离文档流 + 有自己的层级 + 面积够小"，正常排布的卡片不算。
+					// 漂浮在页面上的小面板（悬停预览、引用弹层、费用卡）统一成同一套材质：
+					// 它们都是"盖在内容上"的卡片，各有各的底色（有的近黑、有的只有变量色），
+					// 一个组件写一条规则永远对不齐。凡是「脱离文档流 + 有自己的层级 + 面积够小 +
+					// 本来就有底色」，统一换成模型浮层那一档，模糊和描边由 CSS 的
+					// [data-flow-float] 补上。
 					if ((cs.position === 'fixed' || cs.position === 'absolute') && cs.zIndex !== 'auto') {
 						const box = el.getBoundingClientRect();
-						if (box.width * box.height < areaOfViewport * 0.35) continue;
+						const floatArea = box.width * box.height;
+						if (floatArea > 0 && floatArea < areaOfViewport * 0.35) {
+							const bgNow = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor);
+							const floatAlpha = bgNow ? parseFloat(bgNow[1].split(',')[3] ?? '1') : 1;
+							if (floatAlpha >= 0.35) {
+								el.setAttribute('data-flow-float', '');
+								el.style.setProperty('background-color', 'rgba(48, 49, 54, 0.64)', 'important');
+								el.style.setProperty('background-image', 'none', 'important');
+								touched.add(el);
+								continue;
+							}
+						}
 					}
 					// 吸顶/固定元素即使底色透明也要算：它们盖在滚动内容上面，
 					// 不去管就会让下面的字透上来跟自己的标题叠在一起。
@@ -1513,6 +1518,7 @@ void main(){
 					el.style.removeProperty('-webkit-backdrop-filter');
 					el.style.removeProperty('border-color');
 					el.removeAttribute('data-flow-glass');
+					el.removeAttribute('data-flow-float');
 				}
 				touched.clear();
 				for (const [el, prev] of unstuck) {
@@ -1527,7 +1533,7 @@ void main(){
 		}
 
 		// 兜底清扫：不管玻璃层是怎么装的、有没有被回收，切到原生主题时把这些痕迹一次抹掉。
-		const GLASS_VALUES = new Set(['rgba(8, 13, 22, 0.72)', 'rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.13)']);
+		const GLASS_VALUES = new Set(['rgba(8, 13, 22, 0.72)', 'rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.13)', 'rgba(48, 49, 54, 0.64)']);
 		function stripGlassStyles() {
 			window[GLASS_GATE] = false;
 			// 覆盖所有可能在玻璃层里被改过的节点：容器、按钮、下拉、输入框都在内。
@@ -1542,7 +1548,9 @@ void main(){
 				el.style.removeProperty('-webkit-backdrop-filter');
 				el.style.removeProperty('border-color');
 				el.removeAttribute('data-flow-glass');
+				el.removeAttribute('data-flow-float');
 			}
+			for (const el of document.querySelectorAll('[data-flow-float]')) el.removeAttribute('data-flow-float');
 		}
 
 		// ------------------------------------------------------------------ apply
