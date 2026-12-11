@@ -192,13 +192,14 @@ html[data-flow-skin="on"] [role="menu"]:not([class*="_menu_"]) [class*="_materia
    data-flow-layer="1"，这里给这个标记套「…」菜单那套 48,49,54 玻璃参数。
    引用文字（输入框里那个「「…」」）悬停弹出的全文面板也走这一组：
    它同样是盖在内容上的小卡片，用的是同一套玻璃，不该显得比周围更黑。
-   侧栏的会话悬停卡（内容根带 _hoverContent）也在这里直接命中：
-   只靠运行时改写的话，卡片第一帧是它自己的深色底，隔一帧才被刷成玻璃，会闪一下。 */
+   侧栏的会话悬停卡（内容根带 _hoverContent）也在这里直接命中。
+   这些一律由 CSS 静态命中，不走运行时改写：运行时要等下一次重排才动手，
+   第一帧是元素自己的底色，第二帧才变成玻璃，看到的就是闪一下；
+   而且按"位置 + 面积"批量刷会连文件预览那种大面板一起误伤。 */
 html[data-flow-skin="on"] div:has(> [data-quote-popover]),
 html[data-flow-skin="on"] div:has(> [class*="_hoverContent"]),
 html[data-flow-skin="on"] [role="dialog"]:not([data-shortcut-modal]),
-html[data-flow-skin="on"] [data-flow-layer="1"],
-html[data-flow-skin="on"] [data-flow-float] {
+html[data-flow-skin="on"] [data-flow-layer="1"] {
 	background-color: rgba(48, 49, 54, 0.64) !important;
 	background-image: none !important;
 	-webkit-backdrop-filter: blur(40px) saturate(150%) !important;
@@ -1195,7 +1196,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.23'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.24'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1294,26 +1295,6 @@ void main(){
 					// 先读背景色，透明就直接跳过——不要提前 getBoundingClientRect，
 					// 那会强制同步布局，几百个节点连着来就是卡顿的来源。
 					const cs = getComputedStyle(el);
-					// 漂浮在页面上的小面板（悬停预览、引用弹层、费用卡）统一成同一套材质：
-					// 它们都是"盖在内容上"的卡片，各有各的底色（有的近黑、有的只有变量色），
-					// 一个组件写一条规则永远对不齐。凡是「脱离文档流 + 有自己的层级 + 面积够小 +
-					// 本来就有底色」，统一换成模型浮层那一档，模糊和描边由 CSS 的
-					// [data-flow-float] 补上。
-					if ((cs.position === 'fixed' || cs.position === 'absolute') && cs.zIndex !== 'auto') {
-						const box = el.getBoundingClientRect();
-						const floatArea = box.width * box.height;
-						if (floatArea > 0 && floatArea < areaOfViewport * 0.35) {
-							const bgNow = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor);
-							const floatAlpha = bgNow ? parseFloat(bgNow[1].split(',')[3] ?? '1') : 1;
-							if (floatAlpha >= 0.35) {
-								el.setAttribute('data-flow-float', '');
-								el.style.setProperty('background-color', 'rgba(48, 49, 54, 0.64)', 'important');
-								el.style.setProperty('background-image', 'none', 'important');
-								touched.add(el);
-								continue;
-							}
-						}
-					}
 					// 吸顶/固定元素即使底色透明也要算：它们盖在滚动内容上面，
 					// 不去管就会让下面的字透上来跟自己的标题叠在一起。
 					const stickyish = cs.position === 'sticky' || cs.position === 'fixed';
@@ -1512,7 +1493,6 @@ void main(){
 					el.style.removeProperty('-webkit-backdrop-filter');
 					el.style.removeProperty('border-color');
 					el.removeAttribute('data-flow-glass');
-					el.removeAttribute('data-flow-float');
 				}
 				touched.clear();
 				for (const [el, prev] of unstuck) {
@@ -1527,7 +1507,7 @@ void main(){
 		}
 
 		// 兜底清扫：不管玻璃层是怎么装的、有没有被回收，切到原生主题时把这些痕迹一次抹掉。
-		const GLASS_VALUES = new Set(['rgba(8, 13, 22, 0.72)', 'rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.13)', 'rgba(48, 49, 54, 0.64)']);
+		const GLASS_VALUES = new Set(['rgba(8, 13, 22, 0.72)', 'rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.13)']);
 		function stripGlassStyles() {
 			window[GLASS_GATE] = false;
 			// 覆盖所有可能在玻璃层里被改过的节点：容器、按钮、下拉、输入框都在内。
@@ -1542,9 +1522,7 @@ void main(){
 				el.style.removeProperty('-webkit-backdrop-filter');
 				el.style.removeProperty('border-color');
 				el.removeAttribute('data-flow-glass');
-				el.removeAttribute('data-flow-float');
 			}
-			for (const el of document.querySelectorAll('[data-flow-float]')) el.removeAttribute('data-flow-float');
 		}
 
 		// ------------------------------------------------------------------ apply
