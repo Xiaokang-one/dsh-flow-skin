@@ -401,6 +401,17 @@ html[data-flow-skin="on"] div:has(> [data-changes-hover-preview]) {
 	backdrop-filter: blur(24px);
 }
 
+/* 右侧栏点「全屏」之后那一层。它铺满整个窗口、盖住对话，
+   但自己的底色没有：里面的面板吃 --dsw-alias-bg-base，而皮肤把这个变量设成了全透明
+   （平时贴在流光上用不到底色，全屏盖在正文上就露馅了），于是对话文字整片透上来叠字。
+   全屏这一层必须是不透光的底，和侧栏左栏的深色同一个色系。 */
+html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"] {
+	background-color: rgba(10, 16, 27, 0.96) !important;
+	background-image: none !important;
+	-webkit-backdrop-filter: blur(30px);
+	backdrop-filter: blur(30px);
+}
+
 /* 插件市场的「任务」面板（dshmarket 的 .opPanel，浮在页面右上角）。
    它的底色吃 --dsw-alias-bg-layer-1，皮肤把这个变量压到白 5.5% 之后，
    整个面板就只剩一层几乎透明的雾，后面的插件卡片、分类标签整片透上来，
@@ -1196,7 +1207,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.26'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.27'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
