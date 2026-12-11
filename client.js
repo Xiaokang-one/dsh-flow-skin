@@ -1196,7 +1196,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.24'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.25'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1287,6 +1287,14 @@ void main(){
 					// · role=menu 的各种浮层（模型切换、账号菜单）
 					// · 文件 diff 预览卡
 					if (el.closest('[role="menu"], [data-review-view]')) continue;
+					// 会话悬停卡、引用弹层：底色由 CSS 静态写死（见 [class*="_hoverContent"] 那一组），
+					// 运行时再写 inline !important 会把它刷成另一档颜色——而且是在第一帧之后才写，
+					// 看到的就是"先是对的、闪一下变另一个色"。所以卡本体和整棵子树都让开。
+					if (
+						el.matches('[class*="_hoverContent"], [data-quote-popover]') ||
+						el.closest('[class*="_hoverContent"], [data-quote-popover]') ||
+						el.querySelector(':scope > [class*="_hoverContent"], :scope > [data-quote-popover]')
+					) continue;
 					// 模态弹窗由 CSS 定死底色（要挡住背后的整页内容），
 					// 这里写的 inline !important 会盖过它，所以整个弹窗节点让开。
 					if (el.matches('[role="dialog"][aria-modal="true"]')) continue;
