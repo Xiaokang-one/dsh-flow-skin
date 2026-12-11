@@ -191,27 +191,21 @@ html[data-flow-skin="on"] [role="menu"]:not([class*="_menu_"]) [class*="_materia
    headerUtilities 里，select 不到。玻璃扫描遇到 z-index >= 1000 的浮层会跳过并打上
    data-flow-layer="1"，这里给这个标记套「…」菜单那套 48,49,54 玻璃参数。
    引用文字（输入框里那个「「…」」）悬停弹出的全文面板也走这一组：
-   它同样是盖在内容上的小卡片，用的是同一套玻璃，不该显得比周围更黑。 */
+   它同样是盖在内容上的小卡片，用的是同一套玻璃，不该显得比周围更黑。
+   侧栏的会话悬停卡（内容根带 _hoverContent）也在这里直接命中：
+   只靠运行时改写的话，卡片第一帧是它自己的深色底，隔一帧才被刷成玻璃，会闪一下。 */
 html[data-flow-skin="on"] div:has(> [data-quote-popover]),
+html[data-flow-skin="on"] div:has(> [class*="_hoverContent"]),
 html[data-flow-skin="on"] [role="dialog"]:not([data-shortcut-modal]),
-html[data-flow-skin="on"] [data-flow-layer="1"] {
+html[data-flow-skin="on"] [data-flow-layer="1"],
+html[data-flow-skin="on"] [data-flow-float] {
 	background-color: rgba(48, 49, 54, 0.64) !important;
+	background-image: none !important;
 	-webkit-backdrop-filter: blur(40px) saturate(150%) !important;
 	backdrop-filter: blur(40px) saturate(150%) !important;
 	border: 0 !important;
 	border-radius: 16px !important;
 	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* 所有漂浮小面板的统一材质（玻璃扫描运行时给它打 data-flow-float）。
-   参数就是模型切换卡片那一套：48,49,54 + blur(40px) + saturate(150%)。
-   底色由 JS 统一写死，这里补它写不了的模糊、圆角和描边。
-   会话悬停卡、引用弹层、费用卡都走这一条，不再各写一份。 */
-html[data-flow-skin="on"] [data-flow-float] {
-	-webkit-backdrop-filter: blur(40px) saturate(150%) !important;
-	backdrop-filter: blur(40px) saturate(150%) !important;
-	border-radius: 16px !important;
-	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.18) !important;
 }
 
 /* 分类胶囊用的是 DSH 基础组件 Pill（带 data-chip="1"），不是市场的类名。
@@ -1201,7 +1195,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.22'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.23'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
