@@ -404,8 +404,10 @@ html[data-flow-skin="on"] div:has(> [data-changes-hover-preview]) {
 /* 右侧栏点「全屏」之后那一层。它铺满整个窗口、盖住对话，
    但自己的底色没有：里面的面板吃 --dsw-alias-bg-base，而皮肤把这个变量设成了全透明
    （平时贴在流光上用不到底色，全屏盖在正文上就露馅了），于是对话文字整片透上来叠字。
-   全屏这一层必须是不透光的底，和侧栏左栏的深色同一个色系。 */
-html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"] {
+   全屏这一层必须是不透光的底，和侧栏左栏的深色同一个色系。
+   但只在它真的展开时才铺：这个容器一直在 DOM 里（收起时只是里面的面板滑出屏幕），
+   给收起状态也铺色，它就会在对话区上面盖一整块近黑，窗口变窄时尤其明显。 */
+html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"][data-sidebar-right-open] {
 	background-color: rgba(10, 16, 27, 0.96) !important;
 	background-image: none !important;
 	-webkit-backdrop-filter: blur(30px);
@@ -1207,7 +1209,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.27'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.28'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
