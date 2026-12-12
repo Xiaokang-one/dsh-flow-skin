@@ -1,6 +1,6 @@
 {
   "name": "dsh-flow-skin",
-  "version": "2.4.31",
+  "version": "2.4.32",
   "description": "深色液态玻璃 + 缓慢流动的蓝光背景。「设置 → 通用 → 外观」里多一张「流光」卡，和浅色/深色/跟随系统四选一。只改外观。",
   "type": "module",
   "main": "index.js",
