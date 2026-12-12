@@ -1221,7 +1221,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.30'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.31'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
@@ -1263,6 +1263,41 @@ void main(){
 		// 用一个全局开关统一关闸：只有最后一次安装的那份能动手，其余一律空转。
 		const GLASS_GATE = '__dshFlowGlassOn';
 
+
+		// ------------------------------------------------------------ drag band
+		// 插件市场这类"插件自己画的整页"没有提供窗口拖动区：
+		// 宿主在对话页、插件页里由页面自己的标题行声明 [data-window-drag]，
+		// 市场页没有那一行，于是顶部那 28px 看起来是空的、其实拖不动。
+		// 这里在市场页出现时，给顶部那条补一个真正的拖动区；页面一消失就撤掉。
+		function installDragBand() {
+			let band = null;
+			const ensure = () => {
+				const market = document.querySelector('[data-dsh-market-root]');
+				if (!market) {
+					if (band) { band.remove(); band = null; }
+					return;
+				}
+				if (band && band.isConnected) return;
+				band = document.createElement('div');
+				band.id = 'dsh-flow-dragband';
+				band.setAttribute('aria-hidden', 'true');
+				band.setAttribute('data-window-drag', '');
+				band.style.cssText = [
+					'position: fixed', 'top: 0', 'left: 0', 'right: 0',
+					'height: var(--dsh-frame-top-clearance, 28px)',
+					'z-index: 4', '-webkit-app-region: drag',
+					'pointer-events: auto', 'background: transparent',
+				].join('; ');
+				document.body.appendChild(band);
+			};
+			const observer = new MutationObserver(ensure);
+			observer.observe(document.body, { childList: true, subtree: true });
+			ensure();
+			return () => {
+				observer.disconnect();
+				if (band) { band.remove(); band = null; }
+			};
+		}
 
 		function installGlassPass() {
 			const touched = new Set();
@@ -1608,6 +1643,21 @@ void main(){
 				layer = null;
 			};
 
+			let dragBandOff = null;
+			const ensureDragBand = () => {
+				if (disposed || dragBandOff) return;
+				try {
+					dragBandOff = installDragBand();
+				} catch (err) {
+					dragBandOff = null;
+				}
+			};
+			const dropDragBand = () => {
+				if (!dragBandOff) return;
+				try { dragBandOff(); } catch (err) { /* 忽略 */ }
+				dragBandOff = null;
+			};
+
 			const ensureGlass = () => {
 				if (disposed || glassOff) return;
 				try {
@@ -1629,9 +1679,11 @@ void main(){
 				if (on) {
 					ensureLayer();
 					ensureGlass();
+					ensureDragBand();
 				} else {
 					dropGlass();
 					dropLayer();
+					dropDragBand();
 				}
 			};
 
@@ -1649,6 +1701,7 @@ void main(){
 				listeners.clear();
 				dropGlass();
 				dropLayer();
+				dropDragBand();
 				restoreNativeRow();
 				for (let i = cleanups.length - 1; i >= 0; i -= 1) {
 					try { cleanups[i](); } catch (err) { /* 单项清理失败不影响其余 */ }
