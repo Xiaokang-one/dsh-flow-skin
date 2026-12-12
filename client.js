@@ -209,16 +209,16 @@ html[data-flow-skin="on"] [data-flow-layer="1"] {
 	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.05) !important;
 }
 
-/* 插件市场页自己那两条吸顶栏（标题行 _head 和分类行 _cats）。
-   它们把底色写成 var(--dsw-alias-bg-base)，而皮肤把这个变量设成全透明——
-   皮肤里全透明是对的（流光要从底下透上来），但吸顶栏必须挡住下面滚过的内容，
-   于是卡片就从上边透出来了。这两条按浮层那一档给底色和模糊。 */
+/* 插件市场页那两条吸顶栏（标题行 _head、分类行 _cats）。
+   它们靠"吸住不动 + 一块和页面同色的底"来盖住下面滚过的卡片，
+   底色写的是 var(--dsw-alias-bg-base)，而皮肤把这个变量设成全透明
+   （流光要从底下透上来），于是卡片从它上面透出来。
+   补一块颜色能挡住，但那块色和周围的流光对不上，看着就是一块补丁——
+   这里改成不吸顶：跟着页面一起滚走，重叠自然不存在，也不需要底色。 */
 html[data-flow-skin="on"] [data-dsh-market-root] [class*="_head"],
 html[data-flow-skin="on"] [data-dsh-market-root] [class*="_cats"] {
-	background-color: rgba(11, 17, 28, 0.78) !important;
-	background-image: none !important;
-	-webkit-backdrop-filter: blur(24px);
-	backdrop-filter: blur(24px);
+	position: static !important;
+	top: auto !important;
 }
 
 /* 分类胶囊用的是 DSH 基础组件 Pill（带 data-chip="1"），不是市场的类名。
@@ -1233,7 +1233,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.32'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.33'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
