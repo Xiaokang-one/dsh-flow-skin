@@ -415,6 +415,17 @@ html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"] [class*="_tabH
 	backdrop-filter: blur(24px);
 }
 
+/* 右侧栏全屏时，顶部那条窗口拖动区被面板吃掉了。
+   面板（dockkit 的 pane / 它的标签条）在 macOS 上被声明为「不参与窗口拖动」
+   （._pane 与 ._stripChrome 都是 -webkit-app-region: no-drag），而全屏时它铺满窗口、
+   连顶部那条 28px 的拖动带一起盖住。Electron 的拖动区是几何相减，被 no-drag 盖住就拖不动了。
+   这里只把「不参与拖动」这个声明撤掉，让下面的拖动带重新露出来：
+   面板本身不声明 drag，所以不会误拖，里面的按钮另有自己的 no-drag。 */
+html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane],
+html[data-flow-skin="on"] [data-sidebar-right-panel="fullscreen"] [class*="_stripChrome"] {
+	-webkit-app-region: initial !important;
+}
+
 /* 插件市场的「任务」面板（dshmarket 的 .opPanel，浮在页面右上角）。
    它的底色吃 --dsw-alias-bg-layer-1，皮肤把这个变量压到白 5.5% 之后，
    整个面板就只剩一层几乎透明的雾，后面的插件卡片、分类标签整片透上来，
@@ -1210,7 +1221,7 @@ void main(){
 		// 只记在本机浏览器存储里（页面 origin 是 dsh-app://app，跨端口、跨重启都不变）。
 		// 不往 Host 写文件、不发请求：开关是纯前端的偏好，没有需要和 Host 同步的状态。
 		// 构建标记：排查时一眼看出页面里跑的是哪一版（不做功能，只做识别）。
-		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.29'; } catch (err) { /* 忽略 */ }
+		try { window.__DSH_FLOW_SKIN_BUILD__ = '2.4.30'; } catch (err) { /* 忽略 */ }
 
 		const PREF_KEY = 'dsh_flow_pref';
 
