@@ -25,7 +25,7 @@ DSH 自带三套外观：浅色、深色、跟随系统。这个插件给你加�
 在输入框里粘这一行：
 
 ```
-https://github.com/Xiaokang-one/dsh-flow-skin
+dsh-flow-skin
 ```
 
 **第二步：点「安装」，装完刷新页面**
@@ -36,7 +36,9 @@ https://github.com/Xiaokang-one/dsh-flow-skin
 
 装完刷新完，外观还是原来的样子，这是正常的。要自己进去点「流光」。
 
-> 习惯敲命令的，也可以在终端里装：`dsh plugin add github:Xiaokang-one/dsh-flow-skin`
+> 习惯敲命令的：`dsh plugin add dsh-flow-skin`
+
+> 想跟最新提交（还没发版的改动）再走仓库地址：`dsh plugin add github:Xiaokang-one/dsh-flow-skin`
 
 ## 想换回来
 
@@ -44,13 +46,9 @@ https://github.com/Xiaokang-one/dsh-flow-skin
 
 ## 怎么更新
 
-这个插件没有发到 npm，DSH 的「检查更新」看不到它。要更新就回「插件」页，把上面那个地址再添加一次，会覆盖成最新版本。
+装的是 npm 上的版本，所以「插件」页的「检查更新」认得到它，有新版本会出现「更新」按钮，点它就行。
 
-想固定在某个版本上，在地址后面加标签，比如：
-
-```
-github:Xiaokang-one/dsh-flow-skin#v2.4.18
-```
+想留在某个版本上，装的时候把版本号带上，比如 `dsh-flow-skin@2.4.33`。
 
 ## 怎么卸
 
