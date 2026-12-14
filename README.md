@@ -19,10 +19,11 @@
 
 ### DSH 桌面端
 
-![左侧导航里的「插件」页面，右上角是「添加插件」按钮](docs/images/plugins-page.webp)
-
 1. 打开左侧的 **「插件」** 页面。
 2. 点击 **「添加插件」**。
+
+   ![左侧导航里的「插件」页面，右上角是「添加插件」按钮](docs/images/plugins-page.webp)
+
 3. 输入 npm 包名：
 
    ```text
@@ -30,9 +31,10 @@
    ```
 
 4. 点击安装，等待安装完成。
-5. 安装后刷新 DSH 页面（或按界面提示重新加载）。
 
-![在「插件 → 添加插件」里输入包名 dsh-flow-skin](docs/images/install.webp)
+   ![在「插件 → 添加插件」里输入包名 dsh-flow-skin](docs/images/install.webp)
+
+5. 安装后刷新 DSH 页面（或按界面提示重新加载）。
 
 ### 命令行安装
 
